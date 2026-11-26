@@ -5,6 +5,7 @@ layout: "series"
 cascade:
   layout: "series"
 stackGroup: "语言与工具"
+showInStack: true
 seriesId: "go-tutorial"
 seriesDataKey: "go_tutorial"
 enablePartSwitch: true
