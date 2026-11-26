@@ -7449,6 +7449,64 @@ html[data-theme="dark"] .at-toc-list .at-toc-active a {
     border-left-color: #a78bfa !important;
 }
 
+body:has(.kt-page--hero-background-test) .kt-hero-shell--pinned {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    z-index: 20;
+    overflow: hidden;
+    background: #4f756d;
+}
+
+body:has(.kt-page--hero-design-test) .kt-hero-shell--pinned {
+    background-color: #4d7465;
+    background-image:
+        linear-gradient(90deg, rgba(29, 42, 43, 0.58) 0%, rgba(29, 42, 43, 0.34) 50%, rgba(29, 42, 43, 0.12) 100%),
+        var(--kt-hero-background-image);
+    background-position: center, center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%, cover;
+}
+
+body:has(.kt-page--hero-design-test) .kt-hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 12px;
+    color: #d7edb4;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+}
+
+body:has(.kt-page--hero-design-test) .kt-hero-eyebrow::before {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: #d7edb4;
+    content: "";
+}
+
+body:has(.kt-page--hero-background-test) .kt-hero-shell-spacer {
+    flex: 0 0 auto;
+    width: 100%;
+}
+
+body:has(.kt-page--hero-background-test) .kt-hero-head {
+    position: absolute;
+    background: transparent;
+}
+
+body:has(.kt-page--hero-background-test) .kt-hero {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+}
+
 /* ===== Article index (分类左栏 + 文章条目) ===== */
 .main:has(.articles-page) .articles-page .category-page-inner {
     width: calc(100% - 96px) !important;

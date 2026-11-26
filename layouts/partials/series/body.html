@@ -5,6 +5,27 @@
 {{- $partSwitch := $page.Params.enablePartSwitch | default false -}}
 {{- $autoPartDropdownWidth := $page.Params.autoPartDropdownWidth | default false -}}
 {{- $tocInside  := $page.Params.tocInsideContent | default false -}}
+{{- $heroDesignTest := $page.Params.heroDesignTest | default false -}}
+{{- $heroBackgrounds := slice -}}
+{{- with $page.Params.heroBackgrounds -}}
+  {{- range . -}}
+    {{- with resources.Get . -}}
+      {{- $heroBackgrounds = $heroBackgrounds | append .RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $page.Params.heroBackground -}}
+  {{- if eq (len $heroBackgrounds) 0 -}}
+    {{- with resources.Get . -}}
+      {{- $heroBackgrounds = $heroBackgrounds | append .RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $heroBackground := "" -}}
+{{- with $heroBackgrounds -}}
+  {{- $heroBackground = index . 0 -}}
+{{- end -}}
+{{- $pinHero := or $page.Params.heroPinned (gt (len $heroBackgrounds) 0) -}}
 {{- $data       := index hugo.Data $dataKey -}}
 {{- $seriesSites := slice -}}
 {{- range hugo.Sites -}}
@@ -37,8 +58,9 @@
     {{- $partPages = $partPages | append false -}}
   {{- end -}}
 {{- end -}}
-<div class="{{ $prefix }}-page {{ $prefix }}-page--standalone">
+<div class="{{ $prefix }}-page {{ $prefix }}-page--standalone{{ if $pinHero }} {{ $prefix }}-page--hero-background-test{{ end }}{{ if $heroDesignTest }} {{ $prefix }}-page--hero-design-test{{ end }}"{{ with $heroBackground }} style="--kt-hero-background-image: url('{{ . }}')"{{ end }}{{ if gt (len $heroBackgrounds) 1 }} data-hero-backgrounds="{{ $heroBackgrounds | jsonify }}"{{ end }}>
 
+    <div class="{{ $prefix }}-hero-shell{{ if $pinHero }} {{ $prefix }}-hero-shell--pinned{{ end }}">
     <div class="{{ $prefix }}-hero-head">
         <div class="{{ $prefix }}-hero-head-left">
             <img class="{{ $prefix }}-brand-logo" src="{{ "goldie-400x400.jpg" | relURL }}" alt="" width="44" height="44">
@@ -50,6 +72,9 @@
     <section class="{{ $prefix }}-hero">
         <div class="{{ $prefix }}-inner">
             <div class="{{ $prefix }}-hero-main">
+                {{ with $page.Params.heroEyebrow }}
+                <p class="{{ $prefix }}-hero-eyebrow">{{ . }}</p>
+                {{ end }}
                 <h1 class="{{ $prefix }}-hero-title">{{ $data.hero.title }}</h1>
                 {{ with $data.hero.subtitle }}
                 <p class="{{ $prefix }}-hero-subtitle">{{ $data.hero.subtitle }}</p>
@@ -57,6 +82,40 @@
             </div>
         </div>
     </section>
+    </div>
+    {{ if $pinHero }}
+    <div class="{{ $prefix }}-hero-shell-spacer" aria-hidden="true"></div>
+    <script>
+    (function(){
+        var shell = document.querySelector('.kt-hero-shell--pinned');
+        var spacer = document.querySelector('.kt-hero-shell-spacer');
+        if (!shell || !spacer) return;
+        var backgrounds = JSON.parse(shell.parentElement.getAttribute('data-hero-backgrounds') || '[]');
+        if (backgrounds.length > 1) {
+            var currentBackground = 0;
+            var preloadBackground = function(index){
+                var image = new Image();
+                image.src = backgrounds[index];
+            };
+            preloadBackground(1);
+            window.setInterval(function(){
+                currentBackground = (currentBackground + 1) % backgrounds.length;
+                shell.style.setProperty('--kt-hero-background-image', 'url("' + backgrounds[currentBackground] + '")');
+                preloadBackground((currentBackground + 1) % backgrounds.length);
+            }, 9000);
+        }
+        var syncSpacer = function(){
+            spacer.style.height = shell.getBoundingClientRect().height + 'px';
+        };
+        syncSpacer();
+        if (window.ResizeObserver) {
+            new ResizeObserver(syncSpacer).observe(shell);
+        } else {
+            window.addEventListener('resize', syncSpacer);
+        }
+    })();
+    </script>
+    {{ end }}
 
     <div class="{{ $prefix }}-layout">
         <aside class="{{ $prefix }}-sidebar">
