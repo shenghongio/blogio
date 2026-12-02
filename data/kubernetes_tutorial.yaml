@@ -21,6 +21,8 @@ nav:
           - name: "开放接口"
             articles:
               - path: "/zh/series/kubernetes-tutorial/k8s-open-interface-overview/"
+              - path: "/zh/series/kubernetes-tutorial/container_runtime_interface-cri/"
+              - path: "/zh/series/kubernetes-tutorial/container_runtime_interface-cni/"
       - label: "核心对象与工作负载"
         sections:
           - name: "集群与基础对象"

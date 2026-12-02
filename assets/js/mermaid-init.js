@@ -111,17 +111,27 @@
     }
 
     var SURFACE_MAP = {
-        '#ffffff': '#26262c',
-        '#fcfcfd': '#1a1a1f',
+        '#ffffff': '#293548',
+        '#fcfcfd': '#202a3a',
         '#d0d5dd': '#3f3f46',
         '#e4e7ec': '#34343a',
+        '#d9dce5': '#45454d',
+        '#b8bec8': '#6b7280',
         '#98a2b3': '#71717a',
+        '#6b7280': '#a1a1aa',
         '#eff6ff': '#17233d',
+        '#f3eeff': '#2b2638',
         '#1685ff': '#60a5fa',
+        '#7c4dff': '#a78bfa',
         '#ecfdf5': '#10261c',
         '#12b76a': '#34d399',
         '#f2f4f7': '#2e2e33',
+        '#f1f2f4': '#2e2e33',
+        '#eef1fb': '#252c3b',
+        '#f2f5ff': '#273249',
+        '#f8fafc': '#263746',
         '#344054': '#d4d4d8',
+        '#1f2937': '#e8e8e4',
         '#475467': '#a1a1aa',
         '#1d4ed8': '#93c5fd',
         '#047857': '#6ee7b7',
@@ -227,13 +237,93 @@
             + lines.slice(head + 1).join('\n');
     }
 
-    function roundNodes(el) {
+    function styleDiagram(el) {
         var svg = el.querySelector('svg');
         if (!svg) return;
-        svg.querySelectorAll('.node rect.label-container').forEach(function (r) {
-            if (r.getAttribute('rx')) return;
-            r.setAttribute('rx', '999');
-            r.setAttribute('ry', '999');
+
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var nodePalettes = [
+            { names: ['api', 'interface', 'core'], fill: '#1d3553', stroke: '#60a5fa' },
+            { names: ['success', 'implementation'], fill: '#193b32', stroke: '#4ade80' },
+            { names: ['control'], fill: '#302c49', stroke: '#a78bfa' },
+            { names: ['note', 'external', 'terminal', 'legacy'], fill: '#34313f', stroke: '#b8a2d0' },
+            { names: ['component'], fill: '#293548', stroke: '#8fa3ba' }
+        ];
+        var nodeFallbacks = [
+            { fill: '#293548', stroke: '#8fa3ba' },
+            { fill: '#302c49', stroke: '#a78bfa' },
+            { fill: '#203a37', stroke: '#62b6a4' },
+            { fill: '#3a3228', stroke: '#c4a66a' }
+        ];
+        var regionFills = ['#202f43', '#302a3d', '#203a35', '#3a3228', '#263540'];
+        var regionStrokes = ['#526985', '#665a7f', '#426b61', '#756344', '#536c7d'];
+
+        svg.querySelectorAll('.node').forEach(function (node, index) {
+            var shape = node.querySelector('rect.label-container');
+            if (shape) {
+                shape.setAttribute('rx', '999');
+                shape.setAttribute('ry', '999');
+            }
+
+            if (!dark) return;
+
+            var classNames = node.getAttribute('class') || '';
+            var colors = null;
+            nodePalettes.some(function (palette) {
+                var match = palette.names.some(function (name) {
+                    return classNames.split(/\s+/).indexOf(name) !== -1;
+                });
+                if (match) colors = palette;
+                return match;
+            });
+            if (!colors) colors = nodeFallbacks[index % nodeFallbacks.length];
+
+            node.querySelectorAll('rect, polygon, circle, ellipse').forEach(function (shapeNode) {
+                shapeNode.style.setProperty('fill', colors.fill, 'important');
+                shapeNode.style.setProperty('stroke', colors.stroke, 'important');
+                if (shapeNode.tagName.toLowerCase() === 'rect') {
+                    shapeNode.setAttribute('rx', '999');
+                    shapeNode.setAttribute('ry', '999');
+                }
+            });
+            node.querySelectorAll('.nodeLabel, text, tspan, foreignObject *').forEach(function (label) {
+                label.style.setProperty('color', '#e8e8e4', 'important');
+                label.style.setProperty('fill', '#e8e8e4', 'important');
+            });
+        });
+
+        if (!dark) return;
+
+        svg.querySelectorAll('.cluster').forEach(function (cluster, index) {
+            var fill = regionFills[index % regionFills.length];
+            var stroke = regionStrokes[index % regionStrokes.length];
+            cluster.querySelectorAll('rect').forEach(function (shape) {
+                shape.style.setProperty('fill', fill, 'important');
+                shape.style.setProperty('stroke', stroke, 'important');
+            });
+            cluster.querySelectorAll('.cluster-label, .cluster-label text, .cluster-label span, foreignObject *')
+                .forEach(function (label) {
+                    label.style.setProperty('color', '#e8e8e4', 'important');
+                    label.style.setProperty('fill', '#e8e8e4', 'important');
+                });
+        });
+
+        svg.querySelectorAll('.edgeLabel').forEach(function (label) {
+            label.querySelectorAll('rect').forEach(function (shape) {
+                shape.style.setProperty('fill', '#202a3a', 'important');
+                shape.style.setProperty('stroke', '#53677f', 'important');
+            });
+            label.querySelectorAll('text, tspan, span, foreignObject *').forEach(function (text) {
+                text.style.setProperty('color', '#e8e8e4', 'important');
+                text.style.setProperty('fill', '#e8e8e4', 'important');
+            });
+        });
+
+        svg.querySelectorAll('.edgePath path, .flowchart-link').forEach(function (path) {
+            path.style.setProperty('stroke', '#aab6c7', 'important');
+        });
+        svg.querySelectorAll('.marker path').forEach(function (path) {
+            path.style.setProperty('fill', '#aab6c7', 'important');
         });
     }
 
@@ -248,7 +338,7 @@
             el.textContent = decorate(src);
             log('rendering ' + el.id);
             return mermaid.run({ nodes: [el] }).then(function () {
-                roundNodes(el);
+                styleDiagram(el);
                 el.setAttribute('data-mermaid-done', '1');
                 el.removeAttribute('data-mermaid-error');
                 log('rendered ok: ' + el.id);

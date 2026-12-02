@@ -1,9 +1,98 @@
 hero:
   title: "Istio 基础教程"
-  subtitle: "Istio 服务网格核心概念与生产实践"
+  subtitle: "从服务网格基础到流量治理、安全与生产实践"
 
 nav:
-  - part: "I"
-    name: "Istio 基础"
-    overview: "/series/istio-basics/part-i/"
+  - part: "Overview"
+    name: "Istio 基础教程"
+    overviewOnly: true
+    description: "Istio 服务网格教程，涵盖核心概念、数据平面、安装配置、流量管理、可观测性、安全及生产实践。"
     groups: []
+  - part: "I"
+    name: "服务网格概述"
+    description: "服务网格的基本概念、架构与适用场景。"
+    groups:
+      - label: "服务网格概述"
+        sections:
+          - name: "服务网格概述"
+            articles: []
+  - part: "II"
+    name: "概念原理"
+    description: "Istio 的核心概念与工作原理。"
+    groups:
+      - label: "概念原理"
+        sections:
+          - name: "概念原理"
+            articles: []
+  - part: "III"
+    name: "数据平面"
+    description: "Istio 数据平面的组成与请求处理机制。"
+    groups:
+      - label: "数据平面"
+        sections:
+          - name: "数据平面"
+            articles: []
+  - part: "IV"
+    name: "安装"
+    description: "Istio 的安装、配置与部署方式。"
+    groups:
+      - label: "安装"
+        sections:
+          - name: "安装"
+            articles: []
+  - part: "V"
+    name: "流量管理"
+    description: "Istio 流量管理能力与常见场景。"
+    groups:
+      - label: "流量管理"
+        sections:
+          - name: "流量管理"
+            articles: []
+  - part: "VI"
+    name: "流量管理配置"
+    description: "流量管理相关资源与配置实践。"
+    groups:
+      - label: "流量管理配置"
+        sections:
+          - name: "流量管理配置"
+            articles: []
+  - part: "VII"
+    name: "可观测性"
+    description: "Istio 指标、日志、追踪与可观测性集成。"
+    groups:
+      - label: "可观测性"
+        sections:
+          - name: "可观测性"
+            articles: []
+  - part: "VIII"
+    name: "安全"
+    description: "Istio 身份、认证、授权与服务间安全。"
+    groups:
+      - label: "安全"
+        sections:
+          - name: "安全"
+            articles: []
+  - part: "IX"
+    name: "高级功能"
+    description: "Istio 的高级能力与扩展用法。"
+    groups:
+      - label: "高级功能"
+        sections:
+          - name: "高级功能"
+            articles: []
+  - part: "X"
+    name: "Istio 生态"
+    description: "Istio 周边工具、集成方案与社区生态。"
+    groups:
+      - label: "Istio 生态"
+        sections:
+          - name: "Istio 生态"
+            articles: []
+  - part: "XI"
+    name: "实践篇"
+    description: "Istio 在实际环境中的部署、运维与问题排查。"
+    groups:
+      - label: "实践篇"
+        sections:
+          - name: "实践篇"
+            articles: []

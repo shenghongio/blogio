@@ -3,6 +3,21 @@
     --theme: var(--page-bg);
     --entry: var(--page-bg);
     --code-bg: var(--page-bg);
+    --code-surface: #f6f8fa;
+    --code-toolbar-surface: #eef1f4;
+    --code-text: #24292f;
+    --code-muted: #57606a;
+    --code-border: rgba(31, 35, 40, 0.14);
+    --code-action-hover: #e2e7ed;
+    --code-keyword: #a40e26;
+    --code-constant: #0550ae;
+    --code-type: #6e40c9;
+    --code-function: #6639ba;
+    --code-string: #116329;
+    --code-comment: #57606a;
+    --code-operator: #24292f;
+    --collapse-bg: #f8fafc;
+    --collapse-text: #24292f;
     --header-bg: rgba(250, 250, 247, 0.55);
     --header-text: #2c2c2c;
     --header-muted: #7a7a7a;
@@ -48,6 +63,21 @@ html[data-theme="dark"] {
     --theme: var(--page-bg);
     --entry: var(--page-bg);
     --code-bg: var(--page-bg);
+    --code-surface: #2a2a2e;
+    --code-toolbar-surface: #232329;
+    --code-text: #cdd6f4;
+    --code-muted: #a7a7b3;
+    --code-border: rgba(255, 255, 255, 0.1);
+    --code-action-hover: rgba(155, 140, 255, 0.14);
+    --code-keyword: #c6a0f6;
+    --code-constant: #f5a97f;
+    --code-type: #eed49f;
+    --code-function: #8aadf4;
+    --code-string: #a6da95;
+    --code-comment: #6e738d;
+    --code-operator: #91d7e3;
+    --collapse-bg: #25364b;
+    --collapse-text: #e8e8e4;
     --kt-content-bg: #202025;
     --header-bg: rgba(26, 26, 30, 0.55);
     --header-text: #e8e8e4;
@@ -3481,7 +3511,7 @@ html[data-theme="dark"]:has(.post-single--article) .post-content blockquote {
 }
 :is(.post-content, .kt-markdown) .highlight:not(table),
 :is(.post-content, .kt-markdown) .chroma:not(table) {
-    background: #2a2a2e !important;
+    background: var(--code-surface) !important;
     border-radius: 8px !important;
     margin: 24px 0 !important;
     overflow: hidden !important;
@@ -3496,7 +3526,7 @@ html[data-theme="dark"]:has(.post-single--article) .post-content blockquote {
 :is(.post-content, .kt-markdown) .chroma pre,
 :is(.post-content, .kt-markdown) .highlight *,
 :is(.post-content, .kt-markdown) .chroma * {
-    background: #2a2a2e !important;
+    background: var(--code-surface) !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
@@ -3506,17 +3536,92 @@ html[data-theme="dark"]:has(.post-single--article) .post-content blockquote {
 :is(.post-content, .kt-markdown) pre,
 :is(.post-content, .kt-markdown) .highlight pre,
 :is(.post-content, .kt-markdown) .chroma pre {
-    padding: 24px 20px 24px 32px !important;
+    padding: 0 20px 0 32px !important;
     overflow-x: auto !important;
 }
 :is(.post-content, .kt-markdown) pre code,
 :is(.post-content, .kt-markdown) .highlight code {
     font-family: "JetBrains Mono", "SF Mono", "Fira Code", "Cascadia Code", Menlo, Consolas, monospace;
     font-size: 13px;
-    line-height: 1.55;
-    color: #cdd6f4;
+    line-height: 1.35;
+    color: var(--code-text);
     background: transparent !important;
     padding: 0 !important;
+}
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma span {
+    color: var(--code-text) !important;
+}
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .k,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .kd,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .kn,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .kp,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .kr,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .err,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .gr,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .gt,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .ow {
+    color: var(--code-keyword) !important;
+}
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .kc,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .m,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .mb,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .mf,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .mh,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .mi,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .il,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .mo,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .no,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .nv,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .nb,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .bp {
+    color: var(--code-constant) !important;
+}
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .kt,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .nc,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .nn,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .ne,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .ni,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .nt {
+    color: var(--code-type) !important;
+}
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .nf,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .fm,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .nd,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .na,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .py,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .nl,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .vc,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .vg,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .vi,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .vm {
+    color: var(--code-function) !important;
+}
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .s,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .sa,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .sb,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .sc,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .dl,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .s2,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .si,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .sx,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .s1,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .ss,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .sd,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .sh {
+    color: var(--code-string) !important;
+}
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .c,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .ch,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .cm,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .c1,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .cs,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .cp,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .cpf {
+    color: var(--code-comment) !important;
+}
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .o,
+html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .p {
+    color: var(--code-text) !important;
 }
 :is(.post-content, .kt-markdown) :not(pre) > code {
     background: rgba(124, 77, 255, 0.1);
@@ -3526,14 +3631,72 @@ html[data-theme="dark"]:has(.post-single--article) .post-content blockquote {
     font-size: 0.9em;
     font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
 }
+:is(.post-content, .kt-markdown) details:not(.toc) {
+    margin: 20px 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 14px;
+    background: var(--collapse-bg);
+    color: var(--collapse-text);
+}
+
+:is(.post-content, .kt-markdown) details:not(.toc) > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 20px);
+    margin: 8px 10px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--collapse-text);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+:is(.post-content, .kt-markdown) details:not(.toc) > summary::-webkit-details-marker {
+    display: none;
+}
+
+:is(.post-content, .kt-markdown) details:not(.toc) > summary::after {
+    flex: 0 0 auto;
+    content: "+";
+    color: var(--code-muted);
+    font-size: 18px;
+    line-height: 1;
+}
+
+:is(.post-content, .kt-markdown) details:not(.toc)[open] > summary::after {
+    content: "-";
+}
+
+:is(.post-content, .kt-markdown) details:not(.toc) > summary:hover,
+:is(.post-content, .kt-markdown) details:not(.toc) > summary:focus-visible {
+    filter: brightness(0.96);
+}
+
+:is(.post-content, .kt-markdown) details:not(.toc)[open] > :not(summary) {
+    margin-right: 12px;
+    margin-left: 12px;
+}
+
+:is(.post-content, .kt-markdown) details:not(.toc)[open] > :not(summary):first-of-type {
+    margin-top: 8px;
+}
+
+:is(.post-content, .kt-markdown) details:not(.toc)[open] > :last-child {
+    margin-bottom: 12px;
+}
+
 .tutorial-code-block {
     display: flex;
     flex-direction: column;
-    margin: 24px 0;
+    margin: 16px 0;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--code-border);
     border-radius: 8px;
-    background: #2a2a2e;
+    background: var(--code-surface);
 }
 
 .tutorial-code-toolbar {
@@ -3542,39 +3705,39 @@ html[data-theme="dark"]:has(.post-single--article) .post-content blockquote {
     flex: 0 0 auto;
     flex-direction: row;
     justify-content: flex-start;
-    gap: 6px;
-    padding: 10px 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    background: #232329;
+    gap: 4px;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--code-border);
+    background: var(--code-toolbar-surface);
 }
 
 .tutorial-code-action {
-    min-height: 34px;
-    padding: 5px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 5px;
+    min-height: 28px;
+    padding: 3px 7px;
+    border: 1px solid var(--code-border);
+    border-radius: 4px;
     background: transparent;
-    color: #d7d7e0;
+    color: var(--code-muted);
     font: inherit;
     font-size: 11px;
-    line-height: 1.3;
+    line-height: 1.2;
     cursor: pointer;
 }
 
 .tutorial-code-action:hover,
 .tutorial-code-action:focus-visible {
     border-color: #9b8cff;
-    background: rgba(155, 140, 255, 0.14);
-    color: #fff;
+    background: var(--code-action-hover);
+    color: var(--code-text);
     outline: none;
 }
 
 .tutorial-code-language {
     align-self: center;
-    padding: 4px 8px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 5px;
-    color: #a7a7b3;
+    padding: 3px 6px;
+    border: 1px solid var(--code-border);
+    border-radius: 4px;
+    color: var(--code-muted);
     font-size: 11px;
     line-height: 1.3;
 }
@@ -3584,9 +3747,73 @@ html[data-theme="dark"]:has(.post-single--article) .post-content blockquote {
     min-width: 0;
 }
 
-.tutorial-code-content .highlight {
+.tutorial-code-block .tutorial-code-content .highlight,
+.tutorial-code-block .tutorial-code-content .chroma {
     margin: 0 !important;
+    padding: 0 !important;
     border-radius: 0 !important;
+}
+
+.tutorial-code-block .tutorial-code-content .highlight pre,
+.tutorial-code-block .tutorial-code-content .chroma pre {
+    margin: 0 !important;
+    padding: 0 20px 0 32px !important;
+}
+
+.tutorial-code-block .tutorial-code-content pre code {
+    line-height: 1.35;
+}
+
+.tutorial-code-block .tutorial-code-content code.hljs {
+    display: block;
+    overflow-x: auto;
+    background: var(--code-surface) !important;
+    color: var(--code-text) !important;
+}
+
+.tutorial-code-block .tutorial-code-content .hljs-comment,
+.tutorial-code-block .tutorial-code-content .hljs-quote,
+.tutorial-code-block .tutorial-code-content .hljs-doctag {
+    color: var(--code-comment);
+}
+
+.tutorial-code-block .tutorial-code-content .hljs-keyword,
+.tutorial-code-block .tutorial-code-content .hljs-selector-tag,
+.tutorial-code-block .tutorial-code-content .hljs-subst,
+.tutorial-code-block .tutorial-code-content .hljs-section,
+.tutorial-code-block .tutorial-code-content .hljs-name {
+    color: var(--code-keyword);
+}
+
+.tutorial-code-block .tutorial-code-content .hljs-literal,
+.tutorial-code-block .tutorial-code-content .hljs-number,
+.tutorial-code-block .tutorial-code-content .hljs-variable,
+.tutorial-code-block .tutorial-code-content .hljs-template-variable {
+    color: var(--code-constant);
+}
+
+.tutorial-code-block .tutorial-code-content .hljs-string,
+.tutorial-code-block .tutorial-code-content .hljs-regexp {
+    color: var(--code-string);
+}
+
+.tutorial-code-block .tutorial-code-content .hljs-title,
+.tutorial-code-block .tutorial-code-content .hljs-built_in,
+.tutorial-code-block .tutorial-code-content .hljs-attr {
+    color: var(--code-function);
+}
+
+.tutorial-code-block .tutorial-code-content .hljs-type,
+.tutorial-code-block .tutorial-code-content .hljs-class,
+.tutorial-code-block .tutorial-code-content .hljs-symbol,
+.tutorial-code-block .tutorial-code-content .hljs-bullet {
+    color: var(--code-type);
+}
+
+.tutorial-code-block .tutorial-code-content .hljs-meta,
+.tutorial-code-block .tutorial-code-content .hljs-operator,
+.tutorial-code-block .tutorial-code-content .hljs-punctuation {
+    color: var(--code-operator);
 }
 
 .tutorial-code-block--collapsed .tutorial-code-content {
@@ -8125,28 +8352,34 @@ html[data-theme="dark"] .article-cat-panes {
 
 .article-row {
     display: grid;
-    grid-template-columns: 1fr 200px;
-    gap: 24px;
-    align-items: center;
-    padding: 14px 16px;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 12px;
+    align-items: stretch;
+    padding: 0 0 0 16px;
     margin: 6px 0;
     border-radius: 12px;
     border: 1px solid rgba(0, 0, 0, 0.07);
+    background: linear-gradient(90deg, rgba(124, 77, 255, 0.07), transparent 40%);
     transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.article-row-body {
+    padding: 14px 0;
+}
+
 .article-row:hover {
-    background: #f4f5f8;
+    background: linear-gradient(90deg, rgba(124, 77, 255, 0.1), #f4f5f8 40%);
     border-color: rgba(0, 0, 0, 0.14);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
 html[data-theme="dark"] .article-row {
     border-color: rgba(255, 255, 255, 0.07);
+    background: linear-gradient(90deg, rgba(169, 176, 255, 0.08), transparent 40%);
 }
 
 html[data-theme="dark"] .article-row:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: linear-gradient(90deg, rgba(169, 176, 255, 0.13), rgba(255, 255, 255, 0.06) 40%);
     border-color: rgba(255, 255, 255, 0.16);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
@@ -8271,11 +8504,22 @@ html[data-theme="dark"] .article-pill--location {
 
 .article-row-thumb {
     display: block;
+    position: relative;
     width: 100%;
-    aspect-ratio: 16 / 6;
-    border-radius: 10px;
+    align-self: stretch;
+    height: auto;
+    border-radius: 0 11px 11px 0;
     overflow: hidden;
     background: rgba(124, 77, 255, 0.06);
+}
+
+.article-row-thumb::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.2);
+    content: "";
+    pointer-events: none;
 }
 
 .article-row-thumb img {
@@ -8287,8 +8531,12 @@ html[data-theme="dark"] .article-pill--location {
     transition: transform 0.3s ease;
 }
 
+.article-row-thumb img {
+    transform: scale(1.04);
+}
+
 .article-row:hover .article-row-thumb img {
-    transform: scale(1.03);
+    transform: scale(1.06);
 }
 
 html[data-theme="dark"] .article-row-thumb {
@@ -8365,6 +8613,10 @@ html[data-theme="dark"] .article-row-thumb {
 @media (max-width: 560px) {
     .article-row {
         grid-template-columns: 1fr;
+        padding: 14px 16px;
+    }
+    .article-row-body {
+        padding: 0;
     }
     .article-row-thumb {
         display: none;
