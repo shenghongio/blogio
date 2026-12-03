@@ -7,6 +7,6 @@ cascade:
 stackGroup: "云原生"
 seriesId: "kubernetes-tutorial"
 seriesDataKey: "kubernetes_tutorial"
-enablePartSwitch: true
+enablePartSwitch: false
 tocInsideContent: false
 ---

@@ -51,7 +51,11 @@
 {{- end -}}
 {{- $partPages = sort $partPages "File.Path" -}}
 {{- if and $data (gt (len $data.nav) 0) (index $data.nav 0).overviewOnly -}}
-  {{- $partPages = slice false | append $partPages -}}
+  {{- $overviewPage := false -}}
+  {{- with (index $data.nav 0).overviewPath -}}
+    {{- $overviewPage = site.GetPage (replaceRE "^/zh/" "/" .) -}}
+  {{- end -}}
+  {{- $partPages = slice $overviewPage | append $partPages -}}
 {{- end -}}
 {{- range $i, $part := $data.nav -}}
   {{- if ge $i (len $partPages) -}}
