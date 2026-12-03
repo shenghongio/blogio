@@ -9,18 +9,19 @@
 {{- else }}
 <html lang="{{ site.Language }}" dir="ltr" data-theme="light">
 {{- end }}
+{{- $articlesIndex := and (eq .Section "articles") (eq .Kind "section") -}}
 
 <head>
     {{- partial "head.html" . }}
 </head>
 
 {{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}
-<body class="list" id="top">
+<body class="list{{ if $articlesIndex }} articles-index{{ end }}" id="top">
 {{- else }}
-<body id="top">
+<body{{ if $articlesIndex }} class="articles-index"{{ end }} id="top">
 {{- end }}
     {{ partialCached "header.html" . .Page -}}
-    <main class="main">
+    <main class="main{{ if $articlesIndex }} main--articles-index{{ end }}">
         {{- block "main" . }}{{ end }}
     </main>
     {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") -}}
