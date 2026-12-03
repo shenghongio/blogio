@@ -7816,25 +7816,11 @@ body:has(.kt-page--hero-background-test) .kt-hero {
 
 /* ===== Article index (分类左栏 + 文章条目) ===== */
 .main:has(.articles-page) .articles-page .category-page-inner {
-    width: calc(100% - 96px) !important;
-    max-width: 1140px;
-    margin: 0 48px 0 96px;
+    width: calc(100% - clamp(64px, 10vw, 192px)) !important;
+    max-width: 1400px;
+    margin: 0 auto 0 clamp(32px, 5vw, 96px);
     padding: 92px 0 64px;
     box-sizing: border-box;
-}
-
-@media (min-width: 1441px) {
-    .main:has(.articles-page) .articles-page .category-page-inner {
-        width: calc(100% - 356px) !important;
-        max-width: 1200px;
-        margin: 0 16px 0 301px;
-    }
-}
-
-@media (min-width: 1800px) {
-    .main:has(.articles-page) .articles-page .category-page-inner {
-        margin: 0 16px 0 calc(50% - 600px);
-    }
 }
 
 .articles-hero-head {
@@ -8130,24 +8116,12 @@ body:not(:has(.home-page)) .site-header .icon-button:hover {
 }
 
 .articles-page .category-header {
-    margin-left: -64px;
+    margin-left: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
     flex-wrap: wrap;
-}
-
-@media (min-width: 1441px) {
-    .articles-page .category-header {
-        margin-left: -269px;
-    }
-}
-
-@media (min-width: 1800px) {
-    .articles-page .category-header {
-        margin-left: calc(632px - 50%);
-    }
 }
 
 .articles-page .category-header-text {
@@ -8625,7 +8599,7 @@ html[data-theme="dark"] .article-row-thumb {
 
 @media (max-width: 860px) {
     .main:has(.articles-page) .articles-page .category-page-inner {
-        padding: 76px 16px 48px;
+        padding: 76px 0 48px;
     }
     .articles-hero-head {
         padding: 12px 16px;

@@ -17,24 +17,20 @@ nav:
     groups:
       - sections:
           - name: "异常&错误处理"
-            articles:
-              - path: ""
+            articles: []
       - sections:
           - name: "interface接口"
             articles:
               - path: "/zh/series/go-tutorial/go-base-interface-1/"
       - sections:
           - name: "Go反射编程指南"
-            articles:
-              - path: "/zh/series/go-tutorial/go-reflect-1/"
+            articles: []
       - sections:
           - name: "并发模型"
-            articles:
-              - path: ""
+            articles: []
       - sections:
           - name: "内存管理"
-            articles:
-              - path: ""
+            articles: []
 
   - part: "III"
     name: "GO标准库"
