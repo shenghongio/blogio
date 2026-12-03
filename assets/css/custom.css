@@ -3623,6 +3623,81 @@ html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .o,
 html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .p {
     color: var(--code-text) !important;
 }
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma span {
+    color: var(--code-text) !important;
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .k,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .kd,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .kn,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .kp,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .kr,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .err,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .gr,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .gt,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .ow {
+    color: var(--code-keyword) !important;
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .kc,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .m,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .mb,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .mf,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .mh,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .mi,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .il,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .mo,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .no,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .nv,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .nb,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .bp {
+    color: var(--code-constant) !important;
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .kt,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .nc,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .nn,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .ne,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .ni,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .nt {
+    color: var(--code-type) !important;
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .nf,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .fm,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .nd,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .na,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .py,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .nl,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .vc,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .vg,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .vi,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .vm {
+    color: var(--code-function) !important;
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .s,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .sa,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .sb,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .sc,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .dl,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .s2,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .si,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .sx,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .s1,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .ss,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .sd,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .sh {
+    color: var(--code-string) !important;
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .c,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .ch,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .cm,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .c1,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .cs,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .cp,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .cpf {
+    color: var(--code-comment) !important;
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .o,
+html[data-theme="dark"] :is(.post-content, .kt-markdown) .chroma .p {
+    color: var(--code-operator) !important;
+}
 :is(.post-content, .kt-markdown) :not(pre) > code {
     background: rgba(124, 77, 255, 0.1);
     color: #7c4dff;
@@ -3724,12 +3799,17 @@ html:not([data-theme="dark"]) :is(.post-content, .kt-markdown) .chroma .p {
     cursor: pointer;
 }
 
-.tutorial-code-action:hover,
-.tutorial-code-action:focus-visible {
+.tutorial-code-action:not(:disabled):hover,
+.tutorial-code-action:not(:disabled):focus-visible {
     border-color: #9b8cff;
     background: var(--code-action-hover);
     color: var(--code-text);
     outline: none;
+}
+
+.tutorial-code-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }
 
 .tutorial-code-language {

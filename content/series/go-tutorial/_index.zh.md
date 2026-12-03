@@ -8,7 +8,7 @@ stackGroup: "语言与工具"
 showInStack: true
 seriesId: "go-tutorial"
 seriesDataKey: "go_tutorial"
-enablePartSwitch: true
+enablePartSwitch: false
 autoPartDropdownWidth: true
 tocInsideContent: true
 ---

@@ -15,7 +15,11 @@
 
     var syncPanes = function(idx){
         document.querySelectorAll('[data-part-pane]').forEach(function(pane){
-            pane.classList.toggle(P + '-nav-pane--hidden', pane.getAttribute('data-part-pane') !== String(idx));
+            if (enablePartSwitch) {
+                pane.classList.toggle(P + '-nav-pane--hidden', pane.getAttribute('data-part-pane') !== String(idx));
+            } else {
+                pane.classList.remove(P + '-nav-pane--hidden');
+            }
         });
         if (enablePartSwitch) closeDropdowns();
     };

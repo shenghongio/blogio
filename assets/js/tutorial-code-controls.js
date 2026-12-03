@@ -44,6 +44,7 @@
     var prettierBase = 'https://cdn.jsdelivr.net/npm/prettier@3.10.1/';
     var prettierPluginsByParser = {
         babel: ['babel', 'estree'],
+        css: ['postcss'],
         json: ['babel'],
         typescript: ['typescript', 'estree'],
         yaml: ['yaml']
@@ -143,6 +144,7 @@
 
     var formatterByLanguage = {
         bash: { format: function (source) { return getShellFormatter().then(function (formatter) { return formatter.print(source); }); }, highlight: 'bash' },
+        css: { format: prettierFormatter('css'), highlight: 'css' },
         go: { format: function (source) { return getGoFormatter().then(function (formatter) { return formatter.format(source); }); }, highlight: 'go' },
         javascript: { format: prettierFormatter('babel'), highlight: 'javascript' },
         js: { format: prettierFormatter('babel'), highlight: 'javascript' },
@@ -301,6 +303,7 @@
         var language = code ? (code.getAttribute('data-lang') || '') : '';
         var languageLabels = {
             go: 'Go',
+            css: 'CSS',
             yaml: 'YAML',
             yml: 'YAML',
             json: 'JSON',
@@ -322,16 +325,19 @@
         languageLabel.textContent = languageLabels[language.toLowerCase()] ||
             (language ? language.charAt(0).toUpperCase() + language.slice(1) : 'Text');
 
-        var formatButton;
+        var formatButton = document.createElement('button');
+        formatButton.type = 'button';
+        formatButton.className = 'tutorial-code-action';
+        formatButton.textContent = '格式化';
+        formatButton.setAttribute('aria-label', '格式化代码');
         if (formatterByLanguage[language.toLowerCase()]) {
-            formatButton = document.createElement('button');
-            formatButton.type = 'button';
-            formatButton.className = 'tutorial-code-action';
-            formatButton.textContent = '格式化';
-            formatButton.setAttribute('aria-label', '格式化代码');
             formatButton.addEventListener('click', function () {
                 formatCodeBlock(formatButton, pre, code, language, status);
             });
+        } else {
+            formatButton.disabled = true;
+            formatButton.title = '该代码块语言暂不支持自动格式化';
+            formatButton.setAttribute('aria-label', '格式化代码（该语言暂不支持）');
         }
 
         toolbar.appendChild(foldButton);

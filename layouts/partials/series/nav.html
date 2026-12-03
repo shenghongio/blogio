@@ -5,7 +5,6 @@
 {{- $enablePartSwitch := .enablePartSwitch | default false -}}
 {{- $autoPartDropdownWidth := .autoPartDropdownWidth | default false -}}
 {{- $part := index $nav $partIndex -}}
-{{- $opened := false -}}
 {{- $basePath := (urls.Parse site.BaseURL).Path | strings.TrimRight "/" -}}
 {{- with $part -}}
 <div class="{{ $prefix }}-nav">
@@ -20,9 +19,11 @@
             </button>
             <div class="{{ $prefix }}-part-menu {{ $prefix }}-sidebar-part-menu">
                 {{ range $i, $p := $nav }}
+                {{ if not $p.overviewOnly }}
                 <button type="button" class="{{ $prefix }}-part-menu-item{{ if eq $i $partIndex }} {{ $prefix }}-part-menu-item--active{{ end }}" data-part-index="{{ $i }}">
                     <span class="{{ $prefix }}-part-menu-title">{{ $p.name }}</span>
                 </button>
+                {{ end }}
                 {{ end }}
             </div>
         </div>
@@ -36,14 +37,7 @@
             {{ $sectionHasActive = true }}
         {{ end }}
     {{ end }}
-    {{ $defaultOpen := false }}
-    {{ if not $opened }}
-        {{ if $section.articles }}
-            {{ $defaultOpen = true }}
-            {{ $opened = true }}
-        {{ end }}
-    {{ end }}
-    <div class="{{ $prefix }}-section{{ if or $sectionHasActive $defaultOpen }} {{ $prefix }}-section--open{{ end }}{{ if not $section.articles }} {{ $prefix }}-section--empty{{ end }}">
+    <div class="{{ $prefix }}-section{{ if $sectionHasActive }} {{ $prefix }}-section--open{{ end }}{{ if not $section.articles }} {{ $prefix }}-section--empty{{ end }}">
         <button type="button" class="{{ $prefix }}-section-head"{{ if $section.articles }} data-section-head{{ else }} disabled{{ end }}>
             <span class="{{ $prefix }}-section-title">{{ $section.name }}</span>
             {{ if $section.articles }}
