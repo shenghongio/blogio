@@ -1,49 +1,85 @@
-<section class="section perspectives">
+{{- $slides := slice
+    (dict "eyebrow" (i18n "hero_slide_ai_eyebrow") "suffix" (i18n "hero_slide_ai_suffix") "description" (i18n "hero_slide_ai_description") "tags" (i18n "hero_slide_ai_tags"))
+    (dict "eyebrow" (i18n "hero_slide_k8s_eyebrow") "suffix" (i18n "hero_slide_k8s_suffix") "description" (i18n "hero_slide_k8s_description") "tags" (i18n "hero_slide_k8s_tags"))
+    (dict "eyebrow" (i18n "hero_slide_linux_eyebrow") "suffix" (i18n "hero_slide_linux_suffix") "description" (i18n "hero_slide_linux_description") "tags" (i18n "hero_slide_linux_tags"))
+    (dict "eyebrow" (i18n "hero_slide_go_eyebrow") "suffix" (i18n "hero_slide_go_suffix") "description" (i18n "hero_slide_go_description") "tags" (i18n "hero_slide_go_tags"))
+-}}
+{{- $firstSlide := index $slides 0 -}}
 
+<section class="home-hero" aria-labelledby="home-hero-title" data-home-carousel>
+    <div class="home-hero-copy">
+        <p class="home-hero-eyebrow" data-home-eyebrow>{{ $firstSlide.eyebrow }}</p>
+        <h1 id="home-hero-title"><span>{{ i18n "hero_title_prefix" }}</span><span class="home-hero-suffix" data-home-suffix>{{ $firstSlide.suffix }}</span></h1>
+        <p class="home-hero-description" data-home-description aria-live="polite">{{ $firstSlide.description }}</p>
+        <ul class="home-hero-tags" data-home-tags aria-label="{{ i18n "home_hero_tags" }}">
+            {{ range split $firstSlide.tags "|" }}<li>{{ . }}</li>{{ end }}
+        </ul>
+        <nav class="home-hero-indicators" aria-label="{{ i18n "home_hero_indicators" }}">
+            {{ range $index, $slide := $slides }}
+            <button class="home-hero-indicator{{ if eq $index 0 }} is-active{{ end }}"
+                type="button"
+                data-home-indicator="{{ $index }}"
+                data-eyebrow="{{ $slide.eyebrow }}"
+                data-suffix="{{ $slide.suffix }}"
+                data-description="{{ $slide.description }}"
+                data-tags="{{ $slide.tags }}"
+                aria-label="{{ printf (i18n "home_hero_go_to") (add $index 1) }}"
+                aria-pressed="{{ if eq $index 0 }}true{{ else }}false{{ end }}"></button>
+            {{ end }}
+        </nav>
+        <div class="home-hero-actions">
+            <a class="home-hero-action home-hero-action--primary" href="{{ "articles/" | relLangURL }}">{{ i18n "read_articles" }}</a>
+            <a class="home-hero-action home-hero-action--secondary" href="{{ "profile/" | relLangURL }}">{{ i18n "hero_about" }}</a>
+        </div>
+    </div>
+</section>
+
+<section class="section perspectives">
     <div class="section-header">
         <h2>{{ i18n "perspectives_title" }}</h2>
+        <p class="perspectives-intro">{{ i18n "perspectives_intro" }}</p>
     </div>
-
-    <p class="perspectives-intro">{{ i18n "perspectives_intro" }}</p>
 
     <div class="perspectives-layout">
         <div class="perspectives-cards">
-            <article class="perspective-card perspective-card--purple">
-                <span class="perspective-card-index">01</span>
-                <h3>{{ i18n "perspective_collab_title" }}</h3>
-                <p>{{ i18n "perspective_collab_desc" }}</p>
+            <article class="perspective-card">
+                <span class="perspective-card-index">{{ i18n "ecosystem_layer_l4_label" }}</span>
+                <h3>{{ i18n "ecosystem_layer_l4_title" }}</h3>
+                <p>{{ i18n "ecosystem_layer_l4_desc" }}</p>
+                <ul class="perspective-card-tags">
+                    {{ range split (i18n "ecosystem_layer_l4_tags") "|" }}<li>{{ . }}</li>{{ end }}
+                </ul>
             </article>
-            <article class="perspective-card perspective-card--cyan">
-                <span class="perspective-card-index">02</span>
-                <h3>{{ i18n "perspective_dx_title" }}</h3>
-                <p>{{ i18n "perspective_dx_desc" }}</p>
+            <article class="perspective-card">
+                <span class="perspective-card-index">{{ i18n "ecosystem_layer_l3_label" }}</span>
+                <h3>{{ i18n "ecosystem_layer_l3_title" }}</h3>
+                <p>{{ i18n "ecosystem_layer_l3_desc" }}</p>
+                <ul class="perspective-card-tags">
+                    {{ range split (i18n "ecosystem_layer_l3_tags") "|" }}<li>{{ . }}</li>{{ end }}
+                </ul>
             </article>
-            <article class="perspective-card perspective-card--amber">
-                <span class="perspective-card-index">03</span>
-                <h3>{{ i18n "perspective_depth_title" }}</h3>
-                <p>{{ i18n "perspective_depth_desc" }}</p>
+            <article class="perspective-card">
+                <span class="perspective-card-index">{{ i18n "ecosystem_layer_l2_label" }}</span>
+                <h3>{{ i18n "ecosystem_layer_l2_title" }}</h3>
+                <p>{{ i18n "ecosystem_layer_l2_desc" }}</p>
+                <ul class="perspective-card-tags">
+                    {{ range split (i18n "ecosystem_layer_l2_tags") "|" }}<li>{{ . }}</li>{{ end }}
+                </ul>
             </article>
-            <article class="perspective-card perspective-card--green">
-                <span class="perspective-card-index">04</span>
-                <h3>{{ i18n "perspective_system_title" }}</h3>
-                <p>{{ i18n "perspective_system_desc" }}</p>
-            </article>
-            <article class="perspective-card perspective-card--pink">
-                <span class="perspective-card-index">05</span>
-                <h3>{{ i18n "perspective_feedback_title" }}</h3>
-                <p>{{ i18n "perspective_feedback_desc" }}</p>
-            </article>
-            <article class="perspective-card perspective-card--indigo">
-                <span class="perspective-card-index">06</span>
-                <h3>{{ i18n "perspective_longterm_title" }}</h3>
-                <p>{{ i18n "perspective_longterm_desc" }}</p>
+            <article class="perspective-card">
+                <span class="perspective-card-index">{{ i18n "ecosystem_layer_l1_label" }}</span>
+                <h3>{{ i18n "ecosystem_layer_l1_title" }}</h3>
+                <p>{{ i18n "ecosystem_layer_l1_desc" }}</p>
+                <ul class="perspective-card-tags">
+                    {{ range split (i18n "ecosystem_layer_l1_tags") "|" }}<li>{{ . }}</li>{{ end }}
+                </ul>
             </article>
         </div>
     </div>
-
 </section>
 
 <section class="section focus-areas">
+    {{- $articlesURL := "articles/" | relLangURL -}}
     <div class="section-header focus-section-header">
         <h2>{{ i18n "focus_title" }}</h2>
         <p class="focus-intro">{{ i18n "focus_intro" }}</p>
@@ -57,6 +93,7 @@
             <div class="focus-content">
                 <h3>{{ i18n "focus_ai_title" }}</h3>
                 <p>{{ i18n "focus_ai_desc" }}</p>
+                <a class="focus-card-link" href="{{ printf "%s?categories=%s" $articlesURL "ai-engineering" }}">{{ i18n "focus_view_related" }} <span aria-hidden="true">→</span></a>
             </div>
         </article>
         <article class="focus-card focus-card--cyan">
@@ -66,6 +103,7 @@
             <div class="focus-content">
                 <h3>{{ i18n "focus_cloud_title" }}</h3>
                 <p>{{ i18n "focus_cloud_desc" }}</p>
+                <a class="focus-card-link" href="{{ printf "%s?categories=%s" $articlesURL "kubernetes,cloud-native,systems-network" }}">{{ i18n "focus_view_related" }} <span aria-hidden="true">→</span></a>
             </div>
         </article>
         <article class="focus-card focus-card--amber">
@@ -75,8 +113,12 @@
             <div class="focus-content">
                 <h3>{{ i18n "focus_os_title" }}</h3>
                 <p>{{ i18n "focus_os_desc" }}</p>
+                <a class="focus-card-link" href="{{ printf "%s?categories=%s" $articlesURL "languages-tools,thoughts" }}">{{ i18n "focus_view_related" }} <span aria-hidden="true">→</span></a>
             </div>
         </article>
     </div>
-
+    <div class="focus-article-cta">
+        <p>{{ i18n "focus_articles_prompt" }}</p>
+        <a href="{{ $articlesURL }}">{{ i18n "focus_articles_link" }} <span aria-hidden="true">→</span></a>
+    </div>
 </section>

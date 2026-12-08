@@ -36,16 +36,47 @@
     var panes = document.querySelector('[data-cat-panes]');
     if (!nav || !panes) return;
 
+    function activateCategories(slugs) {
+        var tabs = Array.prototype.slice.call(nav.querySelectorAll('.article-cat-tab'));
+        var matchingTabs = tabs.filter(function (tab) {
+            return slugs.indexOf(tab.getAttribute('data-cat-slug')) !== -1;
+        });
+        var allCategories = matchingTabs.length === 0;
+        var selectedSlugs = matchingTabs.map(function (tab) {
+            return tab.getAttribute('data-cat-slug');
+        });
+
+        tabs.forEach(function (tab) {
+            var active = allCategories
+                ? tab.getAttribute('data-cat') === 'all'
+                : selectedSlugs.indexOf(tab.getAttribute('data-cat-slug')) !== -1;
+            tab.classList.toggle('is-active', active);
+        });
+        panes.querySelectorAll('.article-cat-group').forEach(function (pane) {
+            var active = allCategories
+                ? pane.getAttribute('data-cat-pane') === 'all'
+                : selectedSlugs.indexOf(pane.getAttribute('data-cat-slug')) !== -1;
+            pane.classList.toggle('is-active', active);
+        });
+        panes.scrollTop = 0;
+    }
+
     nav.addEventListener('click', function (e) {
         var tab = e.target.closest('.article-cat-tab');
         if (!tab) return;
-        var key = tab.getAttribute('data-cat');
-        nav.querySelectorAll('.article-cat-tab').forEach(function (t) {
-            t.classList.toggle('is-active', t === tab);
-        });
-        panes.querySelectorAll('.article-cat-group').forEach(function (pane) {
-            pane.classList.toggle('is-active', pane.getAttribute('data-cat-pane') === key);
-        });
-        panes.scrollTop = 0;
+        var slug = tab.getAttribute('data-cat-slug');
+        if (!slug) {
+            activateCategories([]);
+            return;
+        }
+        activateCategories([slug]);
     });
+
+    var params = new URLSearchParams(window.location.search);
+    var requestedCategories = params.get('categories') || params.get('category');
+    if (requestedCategories) {
+        activateCategories(requestedCategories.split(',').map(function (slug) {
+            return slug.trim();
+        }).filter(Boolean));
+    }
 })();

@@ -78,7 +78,7 @@
             <nav class="article-cat-nav" data-cat-nav aria-label="{{ i18n "articles_nav_label" }}">
                 <button type="button" class="article-cat-tab is-active" data-cat="all">{{ i18n "articles_nav_all" }}</button>
                 {{ range $i, $g := $groups }}
-                <button type="button" class="article-cat-tab" data-cat="{{ $i }}">{{ $g.title }}</button>
+                <button type="button" class="article-cat-tab" data-cat="{{ $i }}" data-cat-slug="{{ $g.slug }}">{{ $g.title }}</button>
                 {{ end }}
             </nav>
             <div class="article-cat-panes" data-cat-panes>
@@ -90,7 +90,7 @@
                     </div>
                 </section>
                 {{ range $i, $g := $groups }}
-                <section class="article-cat-group" data-cat-pane="{{ $i }}">
+                <section class="article-cat-group" data-cat-pane="{{ $i }}" data-cat-slug="{{ $g.slug }}">
                     <div class="article-cat-body">
                         {{ range $g.pages }}
                         {{ partial "article-row.html" (dict "page" .) }}

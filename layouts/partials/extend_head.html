@@ -11,6 +11,14 @@
 <script src="{{ $articleSortJS.RelPermalink }}" integrity="{{ $articleSortJS.Data.Integrity }}" defer></script>
 {{ end }}
 
+{{ if .IsHome }}
+{{ $homeCarouselJS := resources.Get "js/home-carousel.js" }}
+{{ if $homeCarouselJS }}
+{{ $homeCarouselJS = $homeCarouselJS | minify | fingerprint }}
+<script src="{{ $homeCarouselJS.RelPermalink }}" integrity="{{ $homeCarouselJS.Data.Integrity }}" defer></script>
+{{ end }}
+{{ end }}
+
 {{ $tutorialCodeJS := resources.Get "js/tutorial-code-controls.js" }}
 {{ if $tutorialCodeJS }}
 {{ $tutorialCodeJS = $tutorialCodeJS | minify | fingerprint }}
