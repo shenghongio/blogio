@@ -116,7 +116,7 @@ flowchart TB
 
 <p align="center">图 2：CRI 的两大 gRPC 服务及其操作</p>
 
-RuntimeService 与 ImageService 的分离为运行时管理镜像和容器提供了灵活性。（关于 CRI 的深度理解，可以参考另一篇文章[深入理解 Kubernetes CRI]({{< relref "/articles/kubernetes/understand-kubernetes-cri-1.md" >}})）
+RuntimeService 与 ImageService 的分离为运行时管理镜像和容器提供了灵活性。（关于 CRI 的深度理解，可以参考另一篇文章[深入理解 Kubernetes CRI]({{< relref "/articles/kubernetes/part-cri.md" >}})）
 
 
 ## 技术基础

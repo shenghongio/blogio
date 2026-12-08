@@ -45,6 +45,15 @@ disableKinds = ["taxonomy", "term", "RSS"]
 [pagination]
   pagerSize = 10
 
+[outputFormats.ArticleHTML]
+  mediaType = "text/html"
+  baseName = "index"
+  isHTML = true
+  isPlainText = false
+  notAlternative = true
+  permalinkable = true
+  ugly = true
+
 [markup]
   [markup.highlight]
     noClasses = false
