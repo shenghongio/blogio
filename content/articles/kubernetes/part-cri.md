@@ -1,5 +1,5 @@
 ---
-title: "从RunPodSandbox到CNI ADD：深入 containerd 网络初始化源码，实现 CNI插件并复现Sandbox创建失败"
+title: "从 RunPodSandbox 到 CNI ADD：深入 containerd 网络初始化源码与故障定位"
 date: 2026-11-09
 tcf: "Kubernetes"
 cover:
@@ -10,7 +10,7 @@ cover:
 
 ## 概述 
 
-从 kubelet 发起 RunPodSandbox，一直追踪到 containerd 执行 CNI ADD，然后亲手制造一次 CNI 初始化失败，最后通过日志和 Go 探针还原故障原因。
+从 kubelet 发起 RunPodSandbox，一直追踪到 containerd 执行 CNI ADD，再用两道 SRE 视角的面试题把这条链路转成排障能力，最后给出故障分层定位的思路。
 
 ### 为什么需要深入理解 CRI？
 
@@ -39,7 +39,7 @@ CRI 是 Kubernetes 定义的容器运行时接口，采用 Protocol Buffers 和 
 
 **它解决的核心问题是：**
 kubelet 不需要知道底层容器是如何创建的，只需要知道如何调用标准化的 RuntimeService 和 ImageService 接口。
-本文从协议与源码脉络出发，结合本地 kind 沙盒与 Go 语言实战 Demo，带你打通“看懂协议 → 动手验证 → 源码定位 → SRE 面试与排障”的完整学习闭环。
+本文从协议与源码脉络出发，带你打通“看懂协议 → 源码定位 → SRE 面试与排障”的学习闭环。
 
 ### 完整的 CRI 架构
 
@@ -175,11 +175,12 @@ CRI 由两部分服务组成:
 
 ## 深入containerd网络初始化源码
 
-基于 containerd v2.3.3 标签，追踪 RunPodSandbox 到 setupPodNetwork 的完整链路
+基于 containerd v2.3.3 标签，追踪 RunPodSandbox 到 setupPodNetwork 的完整链路x
 
 ### RunPodSandbox到setupPodNetwork
 
-在开始之前先回答一个问题：**当 kubelet 请求 containerd 创建 Pod Sandbox 时，containerd 是如何创建网络命名空间，并最终调用 CNI 完成网络初始化的**？
+**问题** ：
+<mark class="article-key-question article-key-question--rose">当 kubelet 请求 containerd 创建 Pod Sandbox 时，containerd 是如何创建网络命名空间，并最终调用 CNI 完成网络初始化的？</mark>
 
 > 为了让引用可复核，下面以 containerd **v2.3.3 标签**（提交 `aad11006`，2026-07-09）为准：`RunPodSandbox` 位于该文件的 [L54](https://github.com/containerd/containerd/blob/v2.3.3/internal/cri/server/sandbox_run.go#L54)，`setupPodNetwork` 位于 [L449](https://github.com/containerd/containerd/blob/v2.3.3/internal/cri/server/sandbox_run.go#L449)。后续 main 分支提交的行号会变化（例如 `10d53ade` 中 `setupPodNetwork` 在 L489），因此正文不再使用 commit 级锚点。
 
@@ -389,7 +390,6 @@ opts := []gocni.NamespaceOpts{
     }),
 }
 ```
-
 可以看到，containerd 只负责"谁要上网、在哪上网、有什么特殊需求"，至于怎么调插件、传什么参数，全部交给 go-cni。
 
 #### go-cni 如何组装 RuntimeConf
@@ -418,7 +418,7 @@ func WithCapabilityPortMap(portMapping []PortMapping) NamespaceOpts {
 	}
 }
 ```
-也就是说,"组装"动作并不发生在containterd调用`Setup()`之前，而是发生在`Setup()`内部，containterd只负责决定哪些opts,go-cni负责执行他们.
+也就是说，“组装”动作并不发生在 containerd 调用 `Setup()` 之前，而是发生在 `Setup()` 内部。containerd 只负责决定有哪些 opts，go-cni 负责执行它们。
 
 **2. newNamespace 初始化 Namespace**
 ```go
@@ -669,4 +669,245 @@ func (e RawExec) ExecPlugin(ctx context.Context, pluginPath string,
 | `WithCapabilityPortMap(...)` 等   | `ns.capabilityArgs` | `CapabilityArgs`           |
 | 网络配置索引 `i`（`Load()` 阶段） | `n.ifName`          | `IfName`                   |
 
-至此，go-cni完成了从containterd参数到`RuntimeConf`到翻译，`RuntimeConf`随后被交给libcni的`AddNetworkList`，进入下一个环节。
+至此，go-cni 完成了从 containerd 参数到 `RuntimeConf` 的翻译，`RuntimeConf` 随后被交给 libcni 的 `AddNetworkList`，进入下一个环节。
+
+### 从 AddNetworkList 到 Sandbox 就绪
+`RuntimeConf` 交给 libcni 之后，还要经过插件链执行、结果回传、containerd 校验三道关卡，Sandbox 才算真正创建成功。理解了这三步，才能判断一次失败到底发生在哪一层。
+
+#### 1. libcni 按 plugins 顺序执行，prevResult 串联
+`AddNetworkList` 遍历`plugins`数组，前一个插件的输出作为后一个插件的`prevResult`:
+```go
+// AddNetworkList executes a sequence of plugins with the ADD command
+func (c *CNIConfig) AddNetworkList(ctx context.Context, list *NetworkConfigList, rt *RuntimeConf) (types.Result, error) {
+	var err error
+	var result types.Result
+	for _, net := range list.Plugins {
+		result, err = c.addNetwork(ctx, list.Name, list.CNIVersion, net, result, rt)
+		if err != nil {
+			return nil, fmt.Errorf("plugin %s failed (add): %w", pluginDescription(net.Network), err)
+		}
+	}
+
+	if err = c.cacheAdd(result, list.Bytes, list.Name, rt); err != nil {
+		return nil, fmt.Errorf("failed to set network %q cached result: %w", list.Name, err)
+	}
+
+	return result, nil
+}
+```
+`result`变量在循环中滚动传递，`addNetwork`内部调用`buildOneConfig`，把上一轮的`result`作为`prevResult`注入下一个插件的stdin;最后一个插件的返回值才是整条链的结果。
+以常见的conflist为例
+```json
+    {
+      "cniVersion": "1.0.0",
+      "name": "cni-loopback",
+      "plugins": [
+        {
+          "type": "bridge",
+          "bridge": "cni0",
+          "isGateway": true,
+          "ipMasq": true,
+          "ipam": {
+            "type": "host-local",
+            "subnet": "10.244.1.0/24"
+          }
+        },
+        {
+          "type": "portmap",
+          "capabilities": {
+            "portMappings": true
+          }
+        }
+      ]
+    }
+```
+行顺序是 bridge 先创建 veth 对并分配 IP、返回 result；portmap 拿到这个 result 作为 `prevResult`，只添加端口映射规则，不再分配 IP。这也是为什么 portmap 的配置里看不到 `ipam`——它依赖前一个插件的网络结果。链执行完后 `cacheAdd` 把结果写入缓存，路径由 `getCacheFilePath` 生成
+```go
+func (c *CNIConfig) getCacheFilePath(netName string, rt *RuntimeConf) (string, error) {
+	if netName == "" || rt.ContainerID == "" || rt.IfName == "" {
+		return "", fmt.Errorf("cache file path requires network name (%q), container ID (%q), and interface name (%q)", netName, rt.ContainerID, rt.IfName)
+	}
+	return filepath.Join(c.getCacheDir(rt), "results", fmt.Sprintf("%s-%s-%s", netName, rt.ContainerID, rt.IfName)), nil
+}
+```
+
+默认缓存目录是 `/var/lib/cni`，完整路径形如 `/var/lib/cni/results/cni-loopback-<sandboxID>-eth0`。注意这一步发生在**所有插件都执行成功之后**：本地调试时遇到 `mkdir /var/lib/cni: permission denied`，说明插件调用本身已经成功，失败在结果落盘环节，不要误判为 CNI 插件报错
+
+#### 2. DEL 反向执行与命令集
+与ADD正序执行相反，`DelNetworkList`逆序清理，并在最后删除缓存
+```go
+// DelNetworkList executes a sequence of plugins with the DEL command
+func (c *CNIConfig) DelNetworkList(ctx context.Context, list *NetworkConfigList, rt *RuntimeConf) error {
+	var cachedResult types.Result
+
+	// Cached result on DEL was added in CNI spec version 0.4.0 and higher
+	if gtet, err := version.GreaterThanOrEqualTo(list.CNIVersion, "0.4.0"); err != nil {
+		return err
+	} else if gtet {
+		if cachedResult, err = c.getCachedResult(list.Name, list.CNIVersion, rt); err != nil {
+			_ = c.cacheDel(list.Name, rt)
+			cachedResult = nil
+		}
+	}
+
+	for i := len(list.Plugins) - 1; i >= 0; i-- {
+		net := list.Plugins[i]
+		if err := c.delNetwork(ctx, list.Name, list.CNIVersion, net, cachedResult, rt); err != nil {
+			return fmt.Errorf("plugin %s failed (delete): %w", pluginDescription(net.Network), err)
+		}
+	}
+
+	_ = c.cacheDel(list.Name, rt)
+
+	return nil
+}
+```
+顺序不能颠倒：portmap 添加的规则依赖 bridge 创建的网卡，清理时必须先删 portmap 再删 bridge；若反过来，bridge 已删除，portmap 找不到网卡就会失败。containerd 在 `setupPodNetwork` 失败时注册的 `teardownPodNetwork` defer，最终就会走到这条 DEL 链.
+CNI 插件需要实现的命令集如下
+| 命令      | 触发时机              | 作用                        |
+| --------- | --------------------- | --------------------------- |
+| `ADD`     | Pod Sendbox创建       | 配置接口，IP,路由，返回结果 |
+| `DEL`     | Pod删除或创建失败回滚 | 清理ADD创建的资源           |
+| `CHECK`   | 健康检查              | 校验网络是否任处于期望状态  |
+| `VERSION` | 插件探测              | 返回支持的CNI规范版本       |
+
+#### 3. 结果回传与 containerd 校验
+插件 stdout 返回的JSON先由libcni解析，然后go-cni的`createResult`按照网卡名进行分组
+```go
+// createResult creates a Result from the given slice of types100.Result, adding
+// structured data containing the interface configuration for each of the
+// interfaces created in the namespace. It returns an error if validation of
+// results fails, or if a network could not be found.
+func (c *libcni) createResult(results []*types100.Result) (*Result, error) {
+	c.RLock()
+	defer c.RUnlock()
+	r := &Result{
+		Interfaces: make(map[string]*Config),
+		raw:        results,
+	}
+
+	// Plugins may not need to return Interfaces in result if
+	// if there are no multiple interfaces created. In that case
+	// all configs should be applied against default interface
+    // 插件可能不返回interface，此时所有IP归属默认网卡
+	r.Interfaces[defaultInterface(c.prefix)] = &Config{}
+
+	// Walk through all the results
+	for _, result := range results {
+		// Walk through all the interface in each result
+		for _, intf := range result.Interfaces {
+			r.Interfaces[intf.Name] = &Config{
+				Mac:        intf.Mac,
+				Sandbox:    intf.Sandbox,
+				SocketPath: intf.SocketPath,
+				PciID:      intf.PciID,
+			}
+		}
+		// Walk through all the IPs in the result and attach it to corresponding
+		// interfaces
+		for _, ipConf := range result.IPs {
+			if err := validateInterfaceConfig(ipConf, len(result.Interfaces)); err != nil {
+				return nil, fmt.Errorf("invalid interface config: %v: %w", err, ErrInvalidResult)
+			}
+			name := c.getInterfaceName(result.Interfaces, ipConf)
+			r.Interfaces[name].IPConfigs = append(r.Interfaces[name].IPConfigs,
+				&IPConfig{IP: ipConf.Address.IP, Gateway: ipConf.Gateway})
+		}
+		r.DNS = append(r.DNS, result.DNS)
+		r.Routes = append(r.Routes, result.Routes...)
+	}
+	if _, ok := r.Interfaces[defaultInterface(c.prefix)]; !ok {
+		return nil, fmt.Errorf("default network not found for: %s: %w", defaultInterface(c.prefix), ErrNotFound)
+	}
+	return r, nil
+}
+```
+回到 containerd，拿到 `Result` 后还有一道检查——默认网卡必须配置 IP。
+```go
+logDebugCNIResult(ctx, id, result)
+	// Check if the default interface has IP config
+	if configs, ok := result.Interfaces[defaultIfName]; ok && len(configs.IPConfigs) > 0 {
+		sandbox.IP, sandbox.AdditionalIPs = selectPodIPs(ctx, configs.IPConfigs, c.config.IPPreference)
+		sandbox.CNIResult = result
+
+		// Add IP information to span
+		span.SetAttributes(
+			tracing.Attribute("sandbox.ip", sandbox.IP),
+			tracing.Attribute("sandbox.additional_ips.count", len(sandbox.AdditionalIPs)),
+		)
+		return nil
+	}
+```
+`defaultIfName` 就是 `eth0`。这里得出一个关键结论：**CNI ADD 成功不等于 Sandbox 创建成功**。插件返回了合法 result、libcni 也成功落盘缓存，但只要 `eth0` 没有 IP，containerd 仍会返回 `failed to find network info for sandbox`，Pod 照样卡在 `ContainerCreating`。这个错误不来自插件，而来自 containerd 的结果校验，是排查时最容易误判的一类。完整回传链路如下:
+```mermaid
+flowchart LR
+  A["插件 stdout<br/>CNI Result JSON"] --> B["libcni 解析 + cacheAdd<br/>/var/lib/cni/results"]
+  B --> C["go-cni createResult<br/>按 interface 分组 IP"]
+  C --> D["containerd setupPodNetwork<br/>检查 eth0 的 IP"]
+  D --> E["有 IP：写入 sandbox.IP / CNIResult"]
+  D --> F["无 IP：failed to find network info"]
+
+  classDef plugin fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,color:#1f2937
+  classDef libcni fill:#fffbeb,stroke:#d97706,stroke-width:2px,color:#1f2937
+  classDef containerd fill:#eef6ff,stroke:#1685ff,stroke-width:2px,color:#1f2937
+  class A plugin
+  class B,C libcni
+  class D,E,F containerd
+  linkStyle default stroke:#6b7280,stroke-width:1.5px
+```
+<p align="center">图 3：CNI 结果回传与 containerd 校验链路</p>
+
+#### **回答开头的问题**
+当 kubelet 请求 containerd 创建 Pod Sandbox 时，containerd 是如何创建网络命名空间，并最终调用 CNI 完成网络初始化的？
+完整链路如下：
+
++ 1. kubelet 通过 CRI `RuntimeService.RunPodSandbox` 向 containerd 发起 gRPC 请求，携带 `PodSandboxConfig`。
++ 2. containerd 用 `util.GenerateID()` 生成 Sandbox ID，预留名称、创建 lease 与 metadata。
++ 3. 判断 `hostNetwork(config)`：为 false 时用 `netns.NewNetNS()` 创建独立网络命名空间，并保存路径到 `sandbox.NetNSPath`；为 true 时跳过整个网络初始化，共享宿主机网络。
++ 4. 在调用 `setupPodNetwork` 之前，containerd 注册 `teardownPodNetwork` defer，保证失败时清理已分配的资源。
++ 5. `setupPodNetwork` 通过 `cniNamespaceOpts` 把 CRI 配置转成 `NamespaceOpts`（labels、portMappings、annotations 等），调用 `netPlugin.Setup(ctx, sandbox.ID, sandbox.NetNSPath, opts...)`。
++ 6. go-cni 的 `newNamespace` 接收参数，`attachNetworks` 为每个网络配置起 goroutine，经 `ns.config(ifName)` 组装 `RuntimeConf`，交给 libcni。
++ 7. libcni 的 `AddNetworkList` 按 `plugins` 顺序执行，前一个插件的 result 作为 `prevResult` 注入下一个插件的 stdin；插件通过环境变量与 stdin 拿参数，stdout 返回结果。
++ 8. 结果经 `cacheAdd` 落盘、`createResult` 按网卡分组回到 containerd；containerd 检查 `eth0` 是否有 IP，有则写入 `sandbox.IP` 与 `sandbox.CNIResult`，随后才创建 pause 容器。
+
+**这里有三个容易混淆的点：**
+- **NetNS 由 containerd 创建，CNI 只负责配置它**。插件拿到的 `CNI_NETNS` 指向的就是这个已存在的路径，CNI 不会创建网络命名空间。
+- **网络初始化发生在 pause 容器之前**。pause 容器启动后加入这个已经配置好的 NetNS，而不是反过来。
+- **CNI ADD 成功不等于 Sandbox 创建成功**。containerd 还会校验默认网卡的 IP，这一步失败同样返回 `failed to find network info for sandbox`。
+
+{{< collapse summary="面试题：值班时收到告警，某个节点上大量 Pod 卡在 ContainerCreating，你如何判断问题在哪一层？" openByDefault=true >}}
+答：先定影响面，再看分层信号。
+
+- 看影响范围：单 Pod、单节点还是多节点。单节点上大量 Pod 同时失败，优先怀疑节点级组件——运行时进程、CNI 配置、IPAM 地址池、磁盘与 inode。
+- 看 Pod Events：错误串里是“连不上运行时”还是“网络配置失败”，前者查 kubelet 与运行时健康，后者进入网络层。
+- 看节点状态：是否 NotReady，是否伴随 PLEG 类告警，区分“沙箱创建失败”和“节点状态同步异常”。
+- 进入网络层后：查插件日志、地址池是否耗尽、插件与配置版本是否匹配。
+- 不要先重启。先保留 Events、日志和缓存，因为网络失败可能已经留下残留资源，重启会抹掉现场。
+
+考察的是分层收敛和影响面判断，而不是一上来就翻插件日志。
+
+{{< /collapse >}}
+
+{{< collapse summary="面试题：Pod 的网络看起来配置成功了，但业务始终不通，或者 Pod 反复重建仍然失败？" openByDefault=true >}}
+答：关键是区分"控制面认为成功"和"数据面真的通"。
+- 先确认 Pod 到底有没有拿到预期 IP，IP 是否与节点网络冲突，路由是否可达。
+- 网络组件返回成功，不代表运行时接受了结果——运行时还会做自己的校验，这类失败不来自插件，最容易被忽略。
+- 检查失败回滚是否干净：旧的虚拟网卡、IP 分配记录是否残留，否则重建后会拿到冲突的 IP。
+- 把问题移到最小可复现环境验证，不要在故障节点上反复试错。
+  
+考察的是能否区分控制面与数据面、关注回滚残留，以及建立可复现环境的意识。
+
+{{< /collapse >}}
+
+## 总结
+
+本文从 kubelet 的 `RunPodSandbox` 请求出发，沿着 containerd → go-cni → libcni → CNI 插件进程走完了一条完整的 Pod 网络初始化链路。回到开头的问题，答案可以压缩成三句话：
+
+- 网络命名空间由 containerd 创建，CNI 只负责配置它；
+- 网络初始化发生在 pause 容器之前，pause 只是加入一个已经就绪的 NetNS；
+- CNI ADD 成功不等于 Sandbox 创建成功，运行时还会校验默认网卡的 IP。
+
+沿着这条链路，排障时可以按层收敛：从 Pod Events 区分“连不上运行时”和“网络配置失败”；从节点状态区分沙箱创建失败和 PLEG 类状态同步异常；再往下用插件日志、地址池和版本匹配定位网络层问题。日志里有没有 `failed (add)`、失败发生在插件执行阶段还是运行时的结果校验阶段，是判断归属的关键信号。
+
+理解这条链路的价值，不在于记住某个函数名，而在于当 Pod 卡在 `ContainerCreating` 时，你能说清问题可能落在哪一层、该看哪一类日志，以及为什么“插件说成功”也可能不够。
+
