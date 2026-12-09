@@ -3843,6 +3843,72 @@ html[data-theme="dark"] .article-warning-icon {
     background: rgba(240, 180, 90, 0.14);
     color: #f0b45a;
 }
+:is(.post-content, .kt-markdown) mark.article-key-question {
+    --kq-bg: rgba(124, 77, 255, 0.1);
+    display: inline-block;
+    margin: 2px 0;
+    padding: 0.15em 0.5em;
+    border-radius: 6px;
+    background: var(--kq-bg);
+    color: inherit;
+    font-weight: 700;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question {
+    --kq-bg: rgba(196, 181, 253, 0.16);
+}
+:is(.post-content, .kt-markdown) mark.article-key-question--blue {
+    --kq-bg: rgba(2, 132, 199, 0.08);
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question--blue {
+    --kq-bg: rgba(125, 211, 252, 0.12);
+}
+:is(.post-content, .kt-markdown) mark.article-key-question--teal {
+    --kq-bg: rgba(13, 148, 136, 0.08);
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question--teal {
+    --kq-bg: rgba(94, 234, 212, 0.12);
+}
+:is(.post-content, .kt-markdown) mark.article-key-question--amber {
+    --kq-bg: rgba(217, 119, 6, 0.09);
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question--amber {
+    --kq-bg: rgba(252, 211, 77, 0.14);
+}
+:is(.post-content, .kt-markdown) mark.article-key-question--green {
+    --kq-bg: rgba(16, 185, 129, 0.08);
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question--green {
+    --kq-bg: rgba(110, 231, 183, 0.12);
+}
+:is(.post-content, .kt-markdown) mark.article-key-question--rose {
+    --kq-bg: rgba(236, 64, 122, 0.08);
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question--rose {
+    --kq-bg: rgba(253, 164, 175, 0.12);
+}
+:is(.post-content, .kt-markdown) mark.article-key-question--indigo {
+    --kq-bg: rgba(99, 102, 241, 0.08);
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question--indigo {
+    --kq-bg: rgba(165, 180, 252, 0.12);
+}
+:is(.post-content, .kt-markdown) mark.article-key-question--slate {
+    --kq-bg: rgba(71, 85, 105, 0.07);
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question--slate {
+    --kq-bg: rgba(203, 213, 225, 0.1);
+}
+:is(.post-content, .kt-markdown) mark.article-key-question--orange {
+    --kq-bg: rgba(249, 115, 22, 0.08);
+}
+html[data-theme="dark"] :is(.post-content, .kt-markdown) mark.article-key-question--orange {
+    --kq-bg: rgba(253, 186, 116, 0.12);
+}
+.post-single--article .post-content mark.article-key-question::selection {
+    background: rgba(124, 77, 255, 0.3);
+}
 .post-single--article .post-content blockquote:nth-of-type(5n+1) {
     --quote-bg: rgba(124, 77, 255, 0.08);
     --quote-accent: #7c4dff;

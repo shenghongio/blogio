@@ -121,6 +121,8 @@ cover:
 
 **新增分类**：创建目录并添加 `_index.zh.md`，再把它加入 `layouts/articles/list.html` 的 `$catOrder` 以控制排序位置。
 
+**正文重点高亮与折叠块**：在任意文章/系列正文（`.post-content`、`.kt-markdown` 容器）中使用 `<mark class="article-key-question">` 或 `{{</* collapse >}}` shortcode。高亮样式在 `assets/css/custom.css`（搜索 `article-key-question`），文字色跟随正文，换背景色用预设修饰类或内联变量（`--kq-bg`）；折叠块来自 PaperMod 的 `collapse` shortcode（`summary` 必填、`openByDefault=true` 默认展开）。完整用法见 [`docs/mark-highlight.md`](docs/mark-highlight.md)。
+
 ## 设计原则
 
 - **内容优先** —— 视觉服务于阅读，不做干扰性动效。
